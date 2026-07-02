@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PCP Master — Calculadora de Apoio</title>
+<style>
+  :root{
+    --dark:#1B1B1B;
+    --panel:#2C2C2C;
+    --paper:#F5F5F4;
+    --card:#FFFFFF;
+    --yellow:#F2A900;
+    --yellow-dark:#C98600;
+    --line:#DCDCDA;
+    --muted:#6B6B6B;
+    --txt:#232323;
+    --green:#1E8A3C;
+    --green-bg:#EAF6EC;
+    --red:#B3261E;
+    --red-bg:#FBEAE9;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:Arial, Helvetica, sans-serif;
+    background:var(--paper);
+    color:var(--txt);
+  }
+  header{
+    background:var(--dark);
+    padding:22px 20px 20px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    flex-wrap:wrap;
+    justify-content:space-between;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+  .logo{
+    width:46px;height:46px;border-radius:50%;
+    background:var(--yellow);
+    display:flex;align-items:center;justify-content:center;
+    flex:none;
+  }
+  .logo svg{width:24px;height:24px;fill:var(--dark);}
+  .brand h1{
+    color:#fff;margin:0;font-size:20px;letter-spacing:1px;
+  }
+  .brand p{
+    color:#B9B9B7;margin:2px 0 0;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;
+  }
+  #resetAll{
+    background:transparent;
+    border:1px solid #55534f;
+    color:#D9D9D7;
+    padding:9px 14px;
+    border-radius:6px;
+    font-size:12.5px;
+    cursor:pointer;
+    letter-spacing:.5px;
+  }
+  #resetAll:hover{border-color:var(--yellow);color:var(--yellow);}
+
+  nav.tabs{
+    display:flex;
+    max-width:900px;
+    margin:20px auto 0;
+    padding:0 16px;
+    gap:8px;
+  }
+  nav.tabs button{
+    flex:1;
+    padding:13px 10px;
+    border:none;
+    background:#E7E7E5;
+    color:var(--muted);
+    font-size:14px;
+    font-weight:bold;
+    letter-spacing:.4px;
+    border-radius:8px 8px 0 0;
+    cursor:pointer;
+  }
+  nav.tabs button.active{
+    background:var(--card);
+    color:var(--txt);
+    box-shadow:0 -2px 0 var(--yellow) inset;
+  }
+
+  main{
+    max-width:900px;
+    margin:0 auto;
+    padding:0 16px 60px;
+  }
+  .panel{
+    background:var(--card);
+    border-radius:0 0 10px 10px;
+    padding:22px 20px 26px;
+    box-shadow:0 2px 10px rgba(0,0,0,.06);
+  }
+  .hidden{display:none;}
+
+  details.ref{
+    margin:18px 0 6px;
+    background:var(--card);
+    border-radius:8px;
+    box-shadow:0 2px 8px rgba(0,0,0,.05);
+  }
+  details.ref summary{
+    padding:13px 18px;
+    cursor:pointer;
+    font-weight:bold;
+    font-size:13px;
+    letter-spacing:.6px;
+    text-transform:uppercase;
+    color:var(--yellow-dark);
+    list-style:none;
+  }
+  details.ref summary::-webkit-details-marker{display:none;}
+  details.ref summary:before{content:"▸ ";}
+  details.ref[open] summary:before{content:"▾ ";}
+  .ref-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:0 24px;
+    padding:0 18px 16px;
+  }
+  .ref-row{
+    display:flex;
+    justify-content:space-between;
+    padding:6px 0;
+    border-bottom:1px solid var(--line);
+    font-size:12.5px;
+  }
+  .ref-row span:last-child{font-weight:bold;color:var(--txt);}
+  .ref-row span:first-child{color:var(--muted);}
+
+  h2.section-title{
+    font-size:12px;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    color:var(--yellow-dark);
+    margin:26px 0 12px;
+    font-weight:bold;
+  }
+  h2.section-title:first-child{margin-top:4px;}
+
+  .row-card{
+    display:grid;
+    grid-template-columns: 1.6fr 1fr 1fr;
+    align-items:center;
+    gap:10px;
+    background:var(--paper);
+    border-radius:8px;
+    padding:12px 14px;
+    margin-bottom:10px;
+  }
+  .row-card .label{font-size:13.5px;}
+  .row-card .label small{display:block;color:var(--muted);font-size:11px;margin-top:2px;font-weight:normal;}
+  .row-card .label{font-weight:bold;}
+  .row-card input[type=number]{
+    width:100%;
+    padding:8px 10px;
+    border:1px solid var(--line);
+    border-radius:6px;
+    font-size:14px;
+    text-align:center;
+    background:#fff;
+  }
+  .row-card .subtotal{
+    text-align:right;
+    font-weight:bold;
+    font-size:14px;
+  }
+  select.cat-select{
+    width:100%;
+    padding:8px 8px;
+    border:1px solid var(--line);
+    border-radius:6px;
+    font-size:12.5px;
+    background:#fff;
+  }
+  .stock-sub{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+  .check-cell{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+  }
+  .check-cell input[type=checkbox]{
+    width:20px;height:20px;accent-color:var(--yellow-dark);cursor:pointer;flex:none;
+  }
+  .check-cell label{font-size:12px;cursor:pointer;}
+  .def-row .label .lvl{
+    display:block;color:var(--yellow-dark);font-size:11px;font-weight:bold;margin-top:3px;
+  }
+
+  .total-bar{
+    margin-top:16px;
+    background:var(--dark);
+    border-radius:8px;
+    padding:16px 18px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .total-bar .t-label{color:#CFCFCF;font-size:12.5px;letter-spacing:1px;text-transform:uppercase;}
+  .total-bar .t-value{color:var(--yellow);font-size:24px;font-weight:bold;}
+
+  .fleet-summary{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:10px;
+    margin-top:14px;
+  }
+  .fleet-card{
+    background:var(--paper);
+    border-radius:8px;
+    padding:12px 10px;
+    text-align:center;
+  }
+  .fleet-card .n{font-size:20px;font-weight:bold;color:var(--txt);}
+  .fleet-card .l{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:2px;}
+
+  button.primary{
+    margin-top:18px;
+    width:100%;
+    background:var(--yellow);
+    color:var(--dark);
+    border:none;
+    padding:14px;
+    border-radius:8px;
+    font-size:14.5px;
+    font-weight:bold;
+    letter-spacing:.5px;
+    cursor:pointer;
+  }
+  button.primary:hover{background:var(--yellow-dark);}
+  button.secondary{
+    margin-top:10px;
+    width:100%;
+    background:transparent;
+    color:var(--muted);
+    border:1px solid var(--line);
+    padding:11px;
+    border-radius:8px;
+    font-size:13px;
+    cursor:pointer;
+  }
+  button.secondary:hover{border-color:var(--yellow-dark);color:var(--yellow-dark);}
+
+  .fleet-editable{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin-bottom:6px;
+  }
+  .fleet-editable .fe{
+    background:var(--paper);
+    border-radius:8px;
+    padding:12px 14px;
+  }
+  .fleet-editable label{
+    display:block;font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;
+  }
+  .fleet-editable input, .fleet-editable .fe-value{
+    width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;font-size:14px;text-align:center;
+  }
+  .fleet-editable .fe-value{
+    background:#fff;font-weight:bold;color:var(--txt);
+  }
+  .sync-note{font-size:10.5px;color:var(--muted);margin-top:6px;font-style:italic;}
+
+  table.weeks{
+    width:100%;
+    border-collapse:collapse;
+    margin-bottom:6px;
+  }
+  table.weeks th{
+    text-align:right;
+    font-size:11px;
+    color:var(--muted);
+    text-transform:uppercase;
+    letter-spacing:.4px;
+    padding:6px 8px;
+    border-bottom:2px solid var(--line);
+  }
+  table.weeks th:first-child, table.weeks td:first-child{text-align:left;}
+  table.weeks td{
+    padding:8px;
+    border-bottom:1px solid var(--line);
+    text-align:right;
+  }
+  table.weeks input[type=number]{
+    width:78px;
+    padding:7px 8px;
+    border:1px solid var(--line);
+    border-radius:6px;
+    text-align:center;
+    font-size:13.5px;
+  }
+  table.weeks input[type=checkbox]{
+    width:18px;height:18px;accent-color:var(--yellow-dark);cursor:pointer;
+  }
+  .week-name{font-weight:bold;}
+
+  .stock-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    background:var(--paper);
+    border-radius:8px;
+    padding:12px 14px;
+    margin-top:4px;
+  }
+  .stock-row .label small{display:block;color:var(--muted);font-size:11px;font-weight:normal;margin-top:2px;}
+  .stock-row input{width:100px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;text-align:center;font-size:14px;}
+
+  .invoice{
+    margin-top:22px;
+    border:1px dashed var(--line);
+    border-radius:10px;
+    padding:18px 20px;
+  }
+  .invoice h3{
+    margin:0 0 12px;
+    font-size:13px;
+    letter-spacing:1.2px;
+    text-transform:uppercase;
+    color:var(--muted);
+    text-align:center;
+  }
+  .inv-col-title{
+    font-size:11px;
+    font-weight:bold;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    margin:14px 0 6px;
+  }
+  .inv-col-title.in{color:var(--green);}
+  .inv-col-title.out{color:var(--red);}
+  .inv-line{
+    display:flex;
+    justify-content:space-between;
+    font-size:13px;
+    padding:5px 0;
+    border-bottom:1px dotted var(--line);
+  }
+  .inv-line span:last-child{font-weight:bold;}
+  .inv-total{
+    display:flex;justify-content:space-between;
+    font-size:13.5px;font-weight:bold;
+    padding:8px 0 0;
+    margin-top:4px;
+  }
+  .result-box{
+    margin-top:18px;
+    border-radius:8px;
+    padding:16px 18px;
+    text-align:center;
+  }
+  .result-box.profit{background:var(--green-bg);}
+  .result-box.loss{background:var(--red-bg);}
+  .result-box .r-label{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);}
+  .result-box .r-value{font-size:28px;font-weight:bold;margin-top:4px;}
+  .result-box.profit .r-value{color:var(--green);}
+  .result-box.loss .r-value{color:var(--red);}
+  .result-box .r-hint{font-size:12px;color:var(--muted);margin-top:6px;}
+
+  footer{
+    text-align:center;
+    padding:24px 16px 40px;
+    color:var(--muted);
+    font-size:11px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+  }
+
+  @media (max-width:560px){
+    .row-card{grid-template-columns:1fr;}
+    .row-card .subtotal{text-align:left;}
+    .fleet-summary{grid-template-columns:repeat(2,1fr);}
+    .fleet-editable{grid-template-columns:1fr;}
+    .ref-grid{grid-template-columns:1fr;}
+    table.weeks input[type=number]{width:60px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">
+      <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M480 448H32a16 16 0 0 1-16-16V240a16 16 0 0 1 24.4-13.6L160 294V240a16 16 0 0 1 24.4-13.6L304 294V80a16 16 0 0 1 25.9-12.5l160 128A16 16 0 0 1 496 208v224a16 16 0 0 1-16 16z"/></svg>
+    </div>
+    <div>
+      <h1>PCP MASTER</h1>
+      <p>Calculadora de apoio — apêndice do jogo</p>
+    </div>
+  </div>
+  <button id="resetAll" onclick="resetAll()">↺ Reiniciar dados</button>
+</header>
+
+<main>
+  <details class="ref" open>
+    <summary>Parâmetros e preços de referência</summary>
+    <div class="ref-grid">
+      <div>
+        <div class="ref-row"><span>Preço de venda</span><span>R$ 5 / un.</span></div>
+        <div class="ref-row"><span>Penalidade por venda perdida</span><span>R$ 25 / un.</span></div>
+        <div class="ref-row"><span>Compra de máquina</span><span>R$ 5.000</span></div>
+        <div class="ref-row"><span>Custo mensal por máquina</span><span>R$ 1.000</span></div>
+        <div class="ref-row"><span>Contratação de funcionário</span><span>R$ 1.000</span></div>
+        <div class="ref-row"><span>Custo mensal por funcionário</span><span>R$ 500</span></div>
+      </div>
+      <div>
+        <div class="ref-row"><span>Ampliação de estoque (compra única)</span><span>+200 un. — R$ 2.000</span></div>
+        <div class="ref-row"><span>Custo mensal de estoque</span><span>R$ 10 / un.</span></div>
+        <div class="ref-row"><span>Turno extra (1x por mês)</span><span>R$ 1.000</span></div>
+        <div class="ref-row"><span>Investimento defensivo</span><span>R$ 5.000 / peça</span></div>
+      </div>
+    </div>
+  </details>
+
+  <nav class="tabs">
+    <button id="tabBtnLoja" class="active" onclick="showTab('loja')">🏬 Loja</button>
+    <button id="tabBtnMes" onclick="showTab('mes')">🧾 Fim do Mês</button>
+  </nav>
+
+  <!-- ===================== LOJA ===================== -->
+  <section id="tabLoja" class="panel">
+    <h2 class="section-title">Compras desta rodada</h2>
+
+    <div class="row-card">
+      <div class="label">Máquinas<small>R$ 5.000 por unidade</small></div>
+      <input type="number" min="0" id="inMachines" value="0" oninput="calcLoja()">
+      <div class="subtotal" id="subMachines">R$ 0</div>
+    </div>
+
+    <div class="row-card">
+      <div class="label">Funcionários<small>R$ 1.000 por contratação</small></div>
+      <input type="number" min="0" id="inEmployees" value="0" oninput="calcLoja()">
+      <div class="subtotal" id="subEmployees">R$ 0</div>
+    </div>
+
+    <div class="row-card">
+      <div class="label">Ampliação de estoque<small>+200 unidades — disponível uma única vez no jogo</small></div>
+      <div class="check-cell">
+        <input type="checkbox" id="inStockUpgrade" onchange="calcLoja()">
+        <label for="inStockUpgrade">Comprar (R$ 2.000)</label>
+      </div>
+      <div class="subtotal" id="subStock">R$ 0</div>
+    </div>
+    <div id="stockUpgradeNote" style="display:none;color:var(--yellow-dark);font-size:11.5px;margin:-4px 0 10px;">✓ Capacidade de estoque já ampliada em +200 un.</div>
+
+    <h2 class="section-title" style="margin-top:22px;">Investimento defensivo <span style="color:var(--muted);font-weight:normal;text-transform:none;letter-spacing:0;">— máx. 1 peça por rodada, no total</span></h2>
+
+    <div class="row-card def-row">
+      <div class="label">Qualidade<span class="lvl" id="lvl_qualidade">Nível atual: 0</span></div>
+      <div class="check-cell">
+        <input type="checkbox" id="def_qualidade" onchange="onDefCheck('qualidade')">
+        <label for="def_qualidade">Comprar 1 peça</label>
+      </div>
+      <div class="subtotal" id="sub_qualidade">R$ 0</div>
+    </div>
+    <div class="row-card def-row">
+      <div class="label">Saúde do Trabalho<span class="lvl" id="lvl_saude">Nível atual: 0</span></div>
+      <div class="check-cell">
+        <input type="checkbox" id="def_saude" onchange="onDefCheck('saude')">
+        <label for="def_saude">Comprar 1 peça</label>
+      </div>
+      <div class="subtotal" id="sub_saude">R$ 0</div>
+    </div>
+    <div class="row-card def-row">
+      <div class="label">Estoque / Logística<span class="lvl" id="lvl_estoque">Nível atual: 0</span></div>
+      <div class="check-cell">
+        <input type="checkbox" id="def_estoque" onchange="onDefCheck('estoque')">
+        <label for="def_estoque">Comprar 1 peça</label>
+      </div>
+      <div class="subtotal" id="sub_estoque">R$ 0</div>
+    </div>
+    <div style="font-size:10.5px;color:var(--muted);margin:-4px 0 10px;">R$ 5.000 por peça — cada categoria comporta no máximo 2 peças (nível 2)</div>
+
+    <div class="total-bar">
+      <span class="t-label">Total a pagar à loja nesta rodada</span>
+      <span class="t-value" id="totalLoja">R$ 0</span>
+    </div>
+
+    <button class="primary" onclick="confirmPurchase()">Confirmar compra e iniciar nova rodada</button>
+
+    <h2 class="section-title">Patrimônio acumulado da empresa</h2>
+    <div class="fleet-summary">
+      <div class="fleet-card"><div class="n" id="fleetMachines">0</div><div class="l">Máquinas</div></div>
+      <div class="fleet-card"><div class="n" id="fleetEmployees">0</div><div class="l">Funcionários</div></div>
+      <div class="fleet-card"><div class="n" id="fleetStock">0</div><div class="l">Estoque extra (un.)</div></div>
+      <div class="fleet-card"><div class="n" id="fleetDefensive">0</div><div class="l">Peças defensivas</div></div>
+    </div>
+    <div class="sync-note">Total já pago à loja desde o início: <b id="fleetPaid">R$ 0</b></div>
+  </section>
+
+  <!-- ===================== FIM DO MÊS ===================== -->
+  <section id="tabMes" class="panel hidden">
+    <h2 class="section-title">Patrimônio usado nos custos fixos</h2>
+    <div class="fleet-editable">
+      <div class="fe">
+        <label>Máquinas</label>
+        <div class="fe-value" id="mesMachinesDisplay">0</div>
+      </div>
+      <div class="fe">
+        <label>Funcionários</label>
+        <div class="fe-value" id="mesEmployeesDisplay">0</div>
+      </div>
+    </div>
+    <div class="sync-note">Puxado automaticamente do patrimônio acumulado na Loja.</div>
+
+    <h2 class="section-title">Semanas do mês</h2>
+    <table class="weeks">
+      <thead>
+        <tr><th>Semana</th><th>Vendida (un.)</th><th>Perdida (un.)</th><th>Turno extra</th></tr>
+      </thead>
+      <tbody id="weeksBody"></tbody>
+    </table>
+    <div class="sync-note">Turno extra é limitado a 1 vez por mês — marcar uma semana desmarca as demais.</div>
+
+    <h2 class="section-title">Estoque</h2>
+    <div class="stock-row">
+      <div class="label">Estoque a transportar para o próximo mês<small>custo de armazenagem: R$ 10 / un.</small></div>
+      <input type="number" min="0" step="100" id="mesEstoque" value="0" oninput="calcMes()">
+    </div>
+
+    <div class="invoice">
+      <h3>Nota de fechamento do mês</h3>
+
+      <div class="inv-col-title in">Entradas</div>
+      <div class="inv-line"><span>Receita de vendas (<span id="totVendida">0</span> un. × R$ 5)</span><span id="invReceita">R$ 0</span></div>
+
+      <div class="inv-col-title out">Saídas</div>
+      <div class="inv-line"><span>Custo fixo — máquinas</span><span id="invCustoMaq">R$ 0</span></div>
+      <div class="inv-line"><span>Custo fixo — funcionários</span><span id="invCustoFunc">R$ 0</span></div>
+      <div class="inv-line"><span>Penalidade — venda perdida (<span id="totPerdida">0</span> un. × R$ 25)</span><span id="invPenalidade">R$ 0</span></div>
+      <div class="inv-line"><span>Turno extra</span><span id="invTurno">R$ 0</span></div>
+      <div class="inv-line"><span>Estoque transportado</span><span id="invEstoque">R$ 0</span></div>
+      <div class="inv-total"><span>Total de saídas</span><span id="invTotalSaidas">R$ 0</span></div>
+    </div>
+
+    <div class="result-box profit" id="resultBox">
+      <div class="r-label">Resultado do mês</div>
+      <div class="r-value" id="resultValue">R$ 0</div>
+      <div class="r-hint" id="resultHint">Some este valor ao caixa físico da empresa.</div>
+    </div>
+
+    <button class="secondary" onclick="newMonth()">Limpar semanas e iniciar novo mês</button>
+  </section>
+</main>
+
+<footer>PCP Master — esta calculadora só apoia as contas do jogo, o caixa continua sendo controlado com as notas físicas.</footer>
+
+<script>
+const PRICE = {
+  machine: 5000, machineFixed: 1000,
+  employee: 1000, employeeFixed: 500,
+  stockUpgrade: 2000, stockUpgradeUnits: 200, stockMonthly: 10,
+  defensive: 5000,
+  extraShift: 1000,
+  salePrice: 5, lostSalePenalty: 25
+};
+
+let fleet = {
+  machines: 0, employees: 0,
+  stockCapacity: 0, stockUpgraded: false,
+  defensiveByCategory: { qualidade: 0, saude: 0, estoque: 0 },
+  paid: 0
+};
+
+function fmt(n){
+  return 'R$ ' + n.toLocaleString('pt-BR', {minimumFractionDigits:0, maximumFractionDigits:0});
+}
+
+// ---------- tabs ----------
+function showTab(name){
+  const loja = document.getElementById('tabLoja');
+  const mes = document.getElementById('tabMes');
+  const bLoja = document.getElementById('tabBtnLoja');
+  const bMes = document.getElementById('tabBtnMes');
+  if(name === 'loja'){
+    loja.classList.remove('hidden'); mes.classList.add('hidden');
+    bLoja.classList.add('active'); bMes.classList.remove('active');
+  } else {
+    mes.classList.remove('hidden'); loja.classList.add('hidden');
+    bMes.classList.add('active'); bLoja.classList.remove('active');
+    document.getElementById('mesMachinesDisplay').textContent = fleet.machines;
+    document.getElementById('mesEmployeesDisplay').textContent = fleet.employees;
+    calcMes();
+  }
+}
+
+// ---------- Loja ----------
+function calcLoja(){
+  const qMachines = parseInt(document.getElementById('inMachines').value) || 0;
+  const qEmployees = parseInt(document.getElementById('inEmployees').value) || 0;
+
+  const subMachines = qMachines * PRICE.machine;
+  const subEmployees = qEmployees * PRICE.employee;
+
+  const stockChecked = document.getElementById('inStockUpgrade').checked && !fleet.stockUpgraded;
+  const subStock = stockChecked ? PRICE.stockUpgrade : 0;
+
+  const cats = ['qualidade','saude','estoque'];
+  let subDefensiveTotal = 0;
+  cats.forEach(c=>{
+    const checked = document.getElementById('def_'+c).checked;
+    const sub = checked ? PRICE.defensive : 0;
+    document.getElementById('sub_'+c).textContent = fmt(sub);
+    subDefensiveTotal += sub;
+  });
+
+  document.getElementById('subMachines').textContent = fmt(subMachines);
+  document.getElementById('subEmployees').textContent = fmt(subEmployees);
+  document.getElementById('subStock').textContent = fmt(subStock);
+
+  const total = subMachines + subEmployees + subStock + subDefensiveTotal;
+  document.getElementById('totalLoja').textContent = fmt(total);
+}
+
+function onDefCheck(cat){
+  const cats = ['qualidade','saude','estoque'];
+  if(document.getElementById('def_'+cat).checked){
+    cats.forEach(c=>{ if(c !== cat) document.getElementById('def_'+c).checked = false; });
+  }
+  calcLoja();
+}
+
+function confirmPurchase(){
+  const qMachines = parseInt(document.getElementById('inMachines').value) || 0;
+  const qEmployees = parseInt(document.getElementById('inEmployees').value) || 0;
+
+  const stockChecked = document.getElementById('inStockUpgrade').checked && !fleet.stockUpgraded;
+
+  const cats = ['qualidade','saude','estoque'];
+  let defCat = null;
+  cats.forEach(c=>{ if(document.getElementById('def_'+c).checked) defCat = c; });
+
+  const total = qMachines*PRICE.machine + qEmployees*PRICE.employee
+    + (stockChecked ? PRICE.stockUpgrade : 0)
+    + (defCat ? PRICE.defensive : 0);
+
+  fleet.machines += qMachines;
+  fleet.employees += qEmployees;
+  if(stockChecked){
+    fleet.stockUpgraded = true;
+    fleet.stockCapacity += PRICE.stockUpgradeUnits;
+  }
+  if(defCat){
+    fleet.defensiveByCategory[defCat] += 1;
+  }
+  fleet.paid += total;
+
+  document.getElementById('inMachines').value = 0;
+  document.getElementById('inEmployees').value = 0;
+  cats.forEach(c=> document.getElementById('def_'+c).checked = false);
+
+  calcLoja();
+  updateFleetSummary();
+  if(total > 0){
+    alert('Rodada registrada! Total pago à loja: ' + fmt(total));
+  }
+}
+
+function updateFleetSummary(){
+  document.getElementById('fleetMachines').textContent = fleet.machines;
+  document.getElementById('fleetEmployees').textContent = fleet.employees;
+  document.getElementById('fleetStock').textContent = fleet.stockCapacity;
+  const totalDef = fleet.defensiveByCategory.qualidade + fleet.defensiveByCategory.saude + fleet.defensiveByCategory.estoque;
+  document.getElementById('fleetDefensive').textContent = totalDef;
+  document.getElementById('fleetPaid').textContent = fmt(fleet.paid);
+
+  // stock upgrade checkbox state
+  const cb = document.getElementById('inStockUpgrade');
+  const note = document.getElementById('stockUpgradeNote');
+  if(fleet.stockUpgraded){
+    cb.checked = true; cb.disabled = true;
+    note.style.display = 'block';
+  } else {
+    cb.checked = false; cb.disabled = false;
+    note.style.display = 'none';
+  }
+
+  // defensive category levels + disable at max
+  ['qualidade','saude','estoque'].forEach(c=>{
+    const lvl = fleet.defensiveByCategory[c];
+    document.getElementById('lvl_'+c).textContent = 'Nível atual: ' + lvl + (lvl >= 2 ? ' (máximo)' : '');
+    const cb2 = document.getElementById('def_'+c);
+    cb2.disabled = lvl >= 2;
+  });
+
+  calcLoja();
+}
+
+// ---------- Fim do Mês ----------
+function buildWeeks(){
+  const body = document.getElementById('weeksBody');
+  body.innerHTML = '';
+  for(let i=1;i<=4;i++){
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="week-name">Semana ${i}</td>
+      <td><input type="number" min="0" step="100" id="w${i}v" value="0" oninput="calcMes()"></td>
+      <td><input type="number" min="0" step="100" id="w${i}p" value="0" oninput="calcMes()"></td>
+      <td><input type="checkbox" id="w${i}e" onchange="onExtraShift(${i})"></td>
+    `;
+    body.appendChild(tr);
+  }
+}
+
+function onExtraShift(i){
+  const checked = document.getElementById('w'+i+'e').checked;
+  if(checked){
+    for(let j=1;j<=4;j++){
+      if(j !== i) document.getElementById('w'+j+'e').checked = false;
+    }
+  }
+  calcMes();
+}
+
+function calcMes(){
+  let totalVendida = 0, totalPerdida = 0, anyExtra = false;
+  for(let i=1;i<=4;i++){
+    totalVendida += parseInt(document.getElementById('w'+i+'v').value) || 0;
+    totalPerdida += parseInt(document.getElementById('w'+i+'p').value) || 0;
+    if(document.getElementById('w'+i+'e').checked) anyExtra = true;
+  }
+  const machines = fleet.machines;
+  const employees = fleet.employees;
+  const estoque = parseInt(document.getElementById('mesEstoque').value) || 0;
+
+  const receita = totalVendida * PRICE.salePrice;
+  const custoMaq = machines * PRICE.machineFixed;
+  const custoFunc = employees * PRICE.employeeFixed;
+  const penalidade = totalPerdida * PRICE.lostSalePenalty;
+  const custoTurno = anyExtra ? PRICE.extraShift : 0;
+  const custoEstoque = estoque * PRICE.stockMonthly;
+
+  const totalSaidas = custoMaq + custoFunc + penalidade + custoTurno + custoEstoque;
+  const resultado = receita - totalSaidas;
+
+  document.getElementById('totVendida').textContent = totalVendida;
+  document.getElementById('totPerdida').textContent = totalPerdida;
+  document.getElementById('invReceita').textContent = fmt(receita);
+  document.getElementById('invCustoMaq').textContent = fmt(custoMaq);
+  document.getElementById('invCustoFunc').textContent = fmt(custoFunc);
+  document.getElementById('invPenalidade').textContent = fmt(penalidade);
+  document.getElementById('invTurno').textContent = fmt(custoTurno);
+  document.getElementById('invEstoque').textContent = fmt(custoEstoque);
+  document.getElementById('invTotalSaidas').textContent = fmt(totalSaidas);
+
+  const box = document.getElementById('resultBox');
+  const val = document.getElementById('resultValue');
+  const hint = document.getElementById('resultHint');
+  if(resultado >= 0){
+    box.className = 'result-box profit';
+    val.textContent = fmt(resultado);
+    hint.textContent = 'Lucro do mês — some este valor ao caixa físico da empresa.';
+  } else {
+    box.className = 'result-box loss';
+    val.textContent = fmt(Math.abs(resultado));
+    hint.textContent = 'Prejuízo do mês — retire este valor do caixa físico da empresa.';
+  }
+}
+
+function newMonth(){
+  for(let i=1;i<=4;i++){
+    document.getElementById('w'+i+'v').value = 0;
+    document.getElementById('w'+i+'p').value = 0;
+    document.getElementById('w'+i+'e').checked = false;
+  }
+  document.getElementById('mesEstoque').value = 0;
+  calcMes();
+}
+
+// ---------- Global reset ----------
+function resetAll(){
+  if(!confirm('Isso vai apagar todos os dados preenchidos (Loja e Fim do Mês). Confirmar?')) return;
+  fleet = {
+    machines: 0, employees: 0,
+    stockCapacity: 0, stockUpgraded: false,
+    defensiveByCategory: { qualidade: 0, saude: 0, estoque: 0 },
+    paid: 0
+  };
+  document.getElementById('inMachines').value = 0;
+  document.getElementById('inEmployees').value = 0;
+  document.getElementById('inStockUpgrade').checked = false;
+  ['qualidade','saude','estoque'].forEach(c=> document.getElementById('def_'+c).checked = false);
+  updateFleetSummary();
+
+  document.getElementById('mesMachinesDisplay').textContent = 0;
+  document.getElementById('mesEmployeesDisplay').textContent = 0;
+  newMonth();
+  showTab('loja');
+}
+
+// ---------- init ----------
+buildWeeks();
+calcLoja();
+updateFleetSummary();
+calcMes();
+</script>
+</body>
+</html>
